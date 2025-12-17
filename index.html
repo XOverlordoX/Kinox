@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<title>Rezerwacja miejsc – Kino</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #111;
+  color: white;
+  text-align: center;
+  margin: 0;
+  padding: 0;
+}
+h1 { margin-top: 20px; }
+.screen {
+  background: #ccc;
+  height: 40px;
+  width: 90%;
+  max-width: 800px;
+  margin: 20px auto;
+  color: black;
+  line-height: 40px;
+  border-radius: 5px;
+  text-align: center;
+}
+.row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-bottom: 6px;
+  flex-wrap: wrap;
+}
+.seat {
+  width: 35px;
+  height: 35px;
+  background: green;
+  color: white;
+  border-radius: 5px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  cursor: pointer;
+  font-size: 12px;
+}
+.seat.selected { background: blue; }
+.seat.taken { background: red; cursor: not-allowed; }
+button {
+  margin: 10px 5px;
+  padding: 10px 20px;
+  font-size: 16px;
+  cursor: pointer;
+}
+@media (max-width:768px){.seat{width:25px;height:25px;font-size:10px}}
+@media (max-width:480px){.seat{width:20px;height:20px;font-size:8px}}
+</style>
+</head>
+<body>
+
+<h1>Rezerwacja miejsc – Kino</h1>
+<div class="screen">EKRAN</div>
+
+<div id="cinema"></div>
+
+<button onclick="reserve()">Zarezerwuj miejsca</button>
+<button onclick="cancel()">Anuluj rezerwacje</button>
+
+<script>
+// Definicja rzędów i liczby miejsc
+const seatLayout = [
+  {row:'A', count:17},
+  {row:'B', count:20},
+  {row:'C', count:20},
+  {row:'D', count:20},
+  {row:'E', count:20},
+  {row:'F', count:20},
+  {row:'G', count:20},
+  {row:'H', count:20},
+  {row:'I', count:22},
+  {row:'J', count:20},
+  {row:'K', count:20},
+  {row:'L', count:20},
+  {row:'M', count:20}
+];
+
+const cinema = document.getElementById('cinema');
+let takenSeats = JSON.parse(localStorage.getItem("takenSeats")) || [];
+
+function createCinema() {
+  cinema.innerHTML = '';
+  seatLayout.forEach(r => {
+    const rowDiv = document.createElement('div');
+    rowDiv.classList.add('row');
+    for(let i=1; i<=r.count; i++){
+      const seatId = r.row + i;
+      const seat = document.createElement('div');
+      seat.classList.add('seat');
+      seat.dataset.id = seatId;
+      seat.textContent = seatId;
+      if(takenSeats.includes(seatId)) seat.classList.add('taken');
+      seat.addEventListener('click', () => {
+        if(seat.classList.contains('taken')) return;
+        seat.classList.toggle('selected');
+      });
+      rowDiv.appendChild(seat);
+    }
+    cinema.appendChild(rowDiv);
+  });
+}
+
+function reserve() {
+  const selected = document.querySelectorAll(".seat.selected");
+  if(selected.length===0){ alert("Nie wybrano żadnych miejsc!"); return; }
+  selected.forEach(seat=>{ takenSeats.push(seat.dataset.id); });
+  localStorage.setItem('takenSeats', JSON.stringify(takenSeats));
+  alert("Miejsc
